@@ -1,9 +1,10 @@
 package com.example.Barberia.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "clientes")
@@ -27,8 +28,9 @@ public class Cliente {
 
     private String correo;
 
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @Column(name = "fecha_registro")
-    private LocalDateTime fechaRegistro;
+    private LocalDate fechaRegistro;
 
     private Boolean estado;
 }

@@ -14,5 +14,5 @@ public interface ClienteService {
 
     Cliente save(Cliente cliente);
 
-    Cliente updateCita(Integer id, Cliente cliente);
+
 }

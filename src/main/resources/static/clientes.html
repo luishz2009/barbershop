@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Gestión de Clientes</h2>
+
+    <!-- FORMULARIO -->
+
+    <div class="card mb-4">
+
+        <div class="card-body">
+
+            <form id="formCliente">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label>Nombres</label>
+                        <input type="text"
+                               class="form-control"
+                               id="nombres">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Apellidos</label>
+                        <input type="text"
+                               class="form-control"
+                               id="apellidos">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Teléfono</label>
+                        <input type="number"
+                               class="form-control"
+                               id="telefono">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Correo</label>
+                        <input type="email"
+                               class="form-control"
+                               id="correo">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Fecha Registro</label>
+                        <input type="date"
+                               class="form-control"
+                               id="fechaRegistro">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Estado</label>
+
+                        <select class="form-control"
+                                id="estado">
+
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Guardar Cliente
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TABLA -->
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+        <tr>
+            <th>ID</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+
+        </thead>
+
+        <tbody id="tablaClientes">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script src="js/clientes.js"></script>
+
+</body>
+</html>
+

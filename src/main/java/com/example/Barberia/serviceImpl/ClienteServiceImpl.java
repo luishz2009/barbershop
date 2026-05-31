@@ -38,16 +38,5 @@ public class ClienteServiceImpl implements ClienteService {
         return clienteRepository.save(cliente);
     }
 
-    @Override
-    public Cliente updateCita(Integer id, Cliente cliente) {
-        Cliente updateCliente = clienteRepository.findById(id).orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-        updateCliente.setNombres(cliente.getNombres());
-        updateCliente.setApellidos(cliente.getApellidos());
-        updateCliente.setTelefono(cliente.getTelefono());
-        updateCliente.setCorreo(cliente.getCorreo());
-        updateCliente.setFechaRegistro(cliente.getFechaRegistro());
-        updateCliente.setEstado(cliente.getEstado());
 
-        return clienteRepository.save(updateCliente);
-    }
 }
