@@ -13,6 +13,4 @@ public interface ClienteService {
     void deleteById(Integer id);
 
     Cliente save(Cliente cliente);
-
-
 }

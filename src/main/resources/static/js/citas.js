@@ -1,0 +1,449 @@
+const API_CITAS = "http://localhost:8080/citas";
+const API_CLIENTES = "http://localhost:8080/clientes";
+const API_EMPLEADOS = "http://localhost:8080/empleados";
+const API_SERVICIOS = "http://localhost:8080/servicios";
+const API_DETALLE_CITA = "http://localhost:8080/detalleCita";
+
+const tablaCitas = document.getElementById("tablaCitas");
+const tablaServiciosCita = document.getElementById("tablaServiciosCita");
+
+const formCita = document.getElementById("formCita");
+
+let serviciosSeleccionados = [];
+let editando = false;
+let citaId = null;
+
+async function cargarClientes() {
+
+    const response = await fetch(API_CLIENTES);
+
+    const clientes = await response.json();
+
+    const select = document.getElementById("clienteId");
+
+    select.innerHTML = "";
+
+    clientes.forEach(cliente => {
+
+        select.innerHTML += `
+            <option value="${cliente.clienteId}">
+                ${cliente.nombres} ${cliente.apellidos}
+            </option>
+        `;
+
+    });
+}
+async function cargarEmpleados() {
+
+    const response = await fetch(API_EMPLEADOS);
+
+    const empleados = await response.json();
+
+    const select = document.getElementById("empleadoId");
+
+    select.innerHTML = "";
+
+    empleados.forEach(empleado => {
+
+        select.innerHTML += `
+            <option value="${empleado.empleadoId}">
+                ${empleado.nombres} ${empleado.apellidos}
+            </option>
+        `;
+
+    });
+}
+async function cargarServicios() {
+
+    const response = await fetch(API_SERVICIOS);
+
+    const servicios = await response.json();
+
+    const select = document.getElementById("servicioId");
+
+    select.innerHTML = "";
+
+    servicios.forEach(servicio => {
+
+        select.innerHTML += `
+            <option
+                value="${servicio.servicioId}"
+                data-precio="${servicio.precio}">
+
+                ${servicio.nombreServicio}
+
+            </option>
+        `;
+
+    });
+
+    mostrarPrecioServicio();
+
+}
+function mostrarPrecioServicio() {
+
+    const select = document.getElementById("servicioId");
+
+    const opcion =
+        select.options[select.selectedIndex];
+
+    document.getElementById("precioServicio").value =
+        opcion.dataset.precio;
+
+}
+document
+    .getElementById("servicioId")
+    .addEventListener("change", mostrarPrecioServicio);
+document
+    .getElementById("btnAgregarServicio")
+    .addEventListener("click", agregarServicio);
+
+function agregarServicio() {
+
+    const select =
+        document.getElementById("servicioId");
+
+    const opcion =
+        select.options[select.selectedIndex];
+
+    const servicio = {
+
+        servicioId: parseInt(opcion.value),
+
+        nombreServicio: opcion.text,
+
+        precio: parseFloat(opcion.dataset.precio)
+
+    };
+
+    serviciosSeleccionados.push(servicio);
+
+    actualizarTablaServicios();
+
+}
+function actualizarTablaServicios() {
+
+    tablaServiciosCita.innerHTML = "";
+
+    serviciosSeleccionados.forEach((servicio, index) => {
+
+        tablaServiciosCita.innerHTML += `
+
+        <tr>
+
+            <td>${servicio.nombreServicio}</td>
+
+            <td>$${servicio.precio}</td>
+
+            <td>
+
+                <button
+                    class="btn btn-danger btn-sm"
+                    onclick="eliminarServicio(${index})">
+
+                    Eliminar
+
+                </button>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+    calcularTotal();
+
+}
+function eliminarServicio(index){
+
+    serviciosSeleccionados.splice(index, 1);
+
+    actualizarTablaServicios();
+
+}
+function calcularTotal(){
+
+    let total = 0;
+
+    serviciosSeleccionados.forEach(servicio => {
+
+        total += servicio.precio;
+
+    });
+
+    document.getElementById("totalServicios")
+        .textContent =
+        "$" + total.toLocaleString("es-CO");
+
+}
+formCita.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    try {
+
+        if(serviciosSeleccionados.length === 0){
+
+            alert("Debe agregar al menos un servicio");
+
+            return;
+
+        }
+
+        // =========================
+        // CREAR OBJETO CITA
+        // =========================
+
+        const cita = {
+
+            cliente: {
+                clienteId:
+                    parseInt(document.getElementById("clienteId").value)
+            },
+
+            empleado: {
+                empleadoId:
+                    parseInt(document.getElementById("empleadoId").value)
+            },
+
+            fechaCita:
+            document.getElementById("fechaCita").value,
+
+            horaInicio:
+            document.getElementById("horaInicio").value,
+
+            horaFin:
+            document.getElementById("horaFin").value,
+
+            estadoCita:
+            document.getElementById("estadoCita").value,
+
+            observacion:
+            document.getElementById("observacion").value,
+
+            fechaRegistro:
+            document.getElementById("fechaRegistro").value
+
+        };
+
+        // =========================
+        // GUARDAR CITA
+        // =========================
+
+        let responseCita;
+
+        if(editando){
+
+            responseCita = await fetch(`${API_CITAS}/${citaId}`, {
+
+                method: "PUT",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body: JSON.stringify(cita)
+
+            });
+
+            alert("Cita actualizada");
+
+            editando = false;
+
+            citaId = null;
+
+        }else{
+
+            responseCita = await fetch(API_CITAS, {
+
+                method: "POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body: JSON.stringify(cita)
+
+            });
+
+        }
+
+        const citaGuardada =
+            await responseCita.json();
+
+        // =========================
+        // GUARDAR DETALLES
+        // =========================
+
+        for(const servicio of serviciosSeleccionados){
+
+            const detalle = {
+
+                cita: {
+                    citaId: citaGuardada.citaId
+                },
+
+                servicio: {
+                    servicioId: servicio.servicioId
+                },
+
+                precio: servicio.precio
+
+            };
+
+            await fetch(API_DETALLE_CITA, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(detalle)
+
+            });
+
+        }
+
+        alert("Cita guardada correctamente");
+
+        formCita.reset();
+
+        serviciosSeleccionados = [];
+
+        actualizarTablaServicios();
+
+        listarCitas();
+
+    } catch(error){
+
+        console.error(error);
+
+    }
+
+});
+async function listarCitas(){
+
+    const response = await fetch(API_CITAS);
+
+    const citas = await response.json();
+
+    tablaCitas.innerHTML = "";
+
+    citas.forEach(cita => {
+
+        tablaCitas.innerHTML += `
+
+        <tr>
+
+            <td>${cita.citaId}</td>
+
+            <td>
+                ${cita.cliente?.nombres || ""}
+                ${cita.cliente?.apellidos || ""}
+            </td>
+
+            <td>
+                ${cita.empleado?.nombres || ""}
+                ${cita.empleado?.apellidos || ""}
+            </td>
+
+            <td>${cita.fechaCita}</td>
+
+            <td>${cita.horaInicio}</td>
+
+            <td>${cita.horaFin}</td>
+
+            <td>${cita.estadoCita}</td>
+
+            <td>
+
+                <button
+                    class="btn btn-warning btn-sm"
+                    onclick="editarCita(${cita.citaId})">
+            
+                    Editar
+            
+                </button>
+            
+                <button
+                    class="btn btn-danger btn-sm"
+                    onclick="eliminarCita(${cita.citaId})">
+            
+                    Eliminar
+            
+                </button>
+            
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+async function editarCita(id){
+
+    const response =
+        await fetch(`${API_CITAS}/${id}`);
+
+    const cita =
+        await response.json();
+
+    document.getElementById("clienteId").value =
+        cita.cliente.clienteId;
+
+    document.getElementById("empleadoId").value =
+        cita.empleado.empleadoId;
+
+    document.getElementById("fechaCita").value =
+        cita.fechaCita;
+
+    document.getElementById("horaInicio").value =
+        cita.horaInicio;
+
+    document.getElementById("horaFin").value =
+        cita.horaFin;
+
+    document.getElementById("estadoCita").value =
+        cita.estadoCita;
+
+    document.getElementById("observacion").value =
+        cita.observacion;
+
+    if(cita.fechaRegistro){
+
+        document.getElementById("fechaRegistro").value =
+            cita.fechaRegistro.substring(0,16);
+
+    }
+
+    editando = true;
+
+    citaId = id;
+
+}
+async function eliminarCita(id){
+
+    if(!confirm("¿Desea eliminar la cita?")){
+
+        return;
+
+    }
+
+    await fetch(`${API_CITAS}/${id}`, {
+
+        method: "DELETE"
+
+    });
+
+    listarCitas();
+
+}
+cargarClientes();
+cargarEmpleados();
+cargarServicios();
+listarCitas();

@@ -38,18 +38,5 @@ public class CitaServiceImpl implements CitaService {
         return citaRepository.save(cita);
     }
 
-    @Override
-    public Cita updateCita(Integer id, Cita cita) {
 
-        Cita updateCita = citaRepository.findById(id).orElseThrow(() -> new RuntimeException("Cita no encontrada"));
-        updateCita.setCliente(cita.getCliente());
-        updateCita.setEmpleado(cita.getEmpleado());
-        updateCita.setFechaCita(cita.getFechaCita());
-        updateCita.setHoraInicio(cita.getHoraInicio());
-        updateCita.setHoraFin(cita.getHoraFin());
-        updateCita.setEstadoCita(cita.getEstadoCita());
-        updateCita.setObservacion(cita.getObservacion());
-        updateCita.setFechaRegistro(cita.getFechaRegistro());
-        return citaRepository.save(updateCita);
-    }
 }

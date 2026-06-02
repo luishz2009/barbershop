@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Builder
 public class Servicio {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "servicio_id")
@@ -29,4 +30,5 @@ public class Servicio {
     private Integer duracionMinutos;
 
     private Boolean estado;
+
 }

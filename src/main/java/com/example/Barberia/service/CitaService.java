@@ -14,8 +14,4 @@ public interface CitaService {
     void deleteById(Integer id);
 
     Cita save(Cita cita);
-
-    Cita updateCita(Integer id, Cita cita);
-
-
 }

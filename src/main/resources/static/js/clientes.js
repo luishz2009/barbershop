@@ -45,9 +45,7 @@ async function listarClientes() {
         
         `;
     });
-
 }
-
 // ===============================
 // GUARDAR CLIENTE
 // ===============================

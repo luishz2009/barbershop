@@ -15,7 +15,6 @@ import java.time.LocalTime;
 @AllArgsConstructor
 @Builder
 public class Cita {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cita_id")
