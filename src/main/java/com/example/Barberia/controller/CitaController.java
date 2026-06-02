@@ -3,6 +3,8 @@ package com.example.Barberia.controller;
 import com.example.Barberia.entity.Cita;
 import com.example.Barberia.service.CitaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -23,10 +25,26 @@ public class CitaController {
     public Optional<Cita> citaById(@PathVariable("id") Integer id){
         return citaService.findById(id);
     }
+
     @PostMapping
-    public Cita createCita(@RequestBody Cita cita){
-        return citaService.save(cita);
+    public ResponseEntity<?> createCita(@RequestBody Cita cita){
+
+        try {
+
+            return ResponseEntity.ok(
+                    citaService.save(cita)
+            );
+
+        } catch (IllegalArgumentException e){
+
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
+
+        }
+
     }
+
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable ("id") Integer id){
         citaService.deleteById(id);

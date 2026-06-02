@@ -35,8 +35,40 @@ public class CitaServiceImpl implements CitaService {
 
     @Override
     public Cita save(Cita cita) {
-        return citaRepository.save(cita);
-    }
 
+        List<Cita> citasEmpleado =
+                citaRepository.findByEmpleadoEmpleadoId(
+                        cita.getEmpleado().getEmpleadoId());
+
+        for (Cita existente : citasEmpleado) {
+
+            // Si es la misma fecha
+            if (existente.getFechaCita().equals(cita.getFechaCita())) {
+
+                boolean cruzaHorario =
+
+                        cita.getHoraInicio()
+                                .isBefore(existente.getHoraFin())
+
+                                &&
+
+                                cita.getHoraFin()
+                                        .isAfter(existente.getHoraInicio());
+
+                if (cruzaHorario) {
+
+                    throw new IllegalArgumentException(
+                            "El empleado ya tiene una cita programada en ese horario"
+                    );
+
+                }
+
+            }
+
+        }
+
+        return citaRepository.save(cita);
+
+    }
 
 }

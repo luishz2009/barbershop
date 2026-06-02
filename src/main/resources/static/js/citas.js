@@ -3,8 +3,8 @@ const API_CLIENTES = "http://localhost:8080/clientes";
 const API_EMPLEADOS = "http://localhost:8080/empleados";
 const API_SERVICIOS = "http://localhost:8080/servicios";
 const API_DETALLE_CITA = "http://localhost:8080/detalleCita";
-
 const tablaCitas = document.getElementById("tablaCitas");
+
 const tablaServiciosCita = document.getElementById("tablaServiciosCita");
 
 const formCita = document.getElementById("formCita");
@@ -33,6 +33,7 @@ async function cargarClientes() {
 
     });
 }
+
 async function cargarEmpleados() {
 
     const response = await fetch(API_EMPLEADOS);
@@ -53,6 +54,7 @@ async function cargarEmpleados() {
 
     });
 }
+
 async function cargarServicios() {
 
     const response = await fetch(API_SERVICIOS);
@@ -80,6 +82,7 @@ async function cargarServicios() {
     mostrarPrecioServicio();
 
 }
+
 function mostrarPrecioServicio() {
 
     const select = document.getElementById("servicioId");
@@ -91,6 +94,7 @@ function mostrarPrecioServicio() {
         opcion.dataset.precio;
 
 }
+
 document
     .getElementById("servicioId")
     .addEventListener("change", mostrarPrecioServicio);
@@ -121,6 +125,7 @@ function agregarServicio() {
     actualizarTablaServicios();
 
 }
+
 function actualizarTablaServicios() {
 
     tablaServiciosCita.innerHTML = "";
@@ -156,14 +161,16 @@ function actualizarTablaServicios() {
     calcularTotal();
 
 }
-function eliminarServicio(index){
+
+function eliminarServicio(index) {
 
     serviciosSeleccionados.splice(index, 1);
 
     actualizarTablaServicios();
 
 }
-function calcularTotal(){
+
+function calcularTotal() {
 
     let total = 0;
 
@@ -178,23 +185,20 @@ function calcularTotal(){
         "$" + total.toLocaleString("es-CO");
 
 }
+
 formCita.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
     try {
 
-        if(serviciosSeleccionados.length === 0){
+        if (serviciosSeleccionados.length === 0) {
 
             alert("Debe agregar al menos un servicio");
 
             return;
 
         }
-
-        // =========================
-        // CREAR OBJETO CITA
-        // =========================
 
         const cita = {
 
@@ -228,72 +232,97 @@ formCita.addEventListener("submit", async (e) => {
 
         };
 
-        // =========================
-        // GUARDAR CITA
-        // =========================
-
         let responseCita;
 
-        if(editando){
+        // =========================
+        // EDITAR
+        // =========================
+
+        if (editando) {
 
             responseCita = await fetch(`${API_CITAS}/${citaId}`, {
 
                 method: "PUT",
 
-                headers:{
-                    "Content-Type":"application/json"
+                headers: {
+                    "Content-Type": "application/json"
                 },
 
                 body: JSON.stringify(cita)
 
             });
 
-            alert("Cita actualizada");
+            if (!responseCita.ok) {
+
+                alert("Error al actualizar la cita");
+
+                return;
+
+            }
 
             editando = false;
 
             citaId = null;
 
-        }else{
-
-            responseCita = await fetch(API_CITAS, {
-
-                method: "POST",
-
-                headers:{
-                    "Content-Type":"application/json"
-                },
-
-                body: JSON.stringify(cita)
-
-            });
+            alert("Cita actualizada");
 
         }
 
-        const citaGuardada =
-            await responseCita.json();
-
-        // =========================
-        // GUARDAR DETALLES
+            // =========================
+            // CREAR
         // =========================
 
-        for(const servicio of serviciosSeleccionados){
+        else {
 
-            const detalle = {
+            const empleadoSeleccionado =
+                parseInt(document.getElementById("empleadoId").value);
 
-                cita: {
-                    citaId: citaGuardada.citaId
-                },
+            const fechaSeleccionada =
+                document.getElementById("fechaCita").value;
 
-                servicio: {
-                    servicioId: servicio.servicioId
-                },
+            const horaInicioNueva =
+                document.getElementById("horaInicio").value;
 
-                precio: servicio.precio
+            const horaFinNueva =
+                document.getElementById("horaFin").value;
 
-            };
+            const responseValidacion =
+                await fetch(API_CITAS);
 
-            await fetch(API_DETALLE_CITA, {
+            const citas =
+                await responseValidacion.json();
+
+            const conflicto = citas.some(citaExistente => {
+
+                return citaExistente.empleado.empleadoId ===
+                    empleadoSeleccionado
+
+                    &&
+
+                    citaExistente.fechaCita ===
+                    fechaSeleccionada
+
+                    &&
+
+                    horaInicioNueva < citaExistente.horaFin
+
+                    &&
+
+                    horaFinNueva > citaExistente.horaInicio;
+
+            });
+
+            if (conflicto) {
+
+                alert(
+                    "El empleado ya tiene una cita en ese horario"
+                );
+
+                return;
+
+            }
+
+            responseCita = await fetch(API_CITAS, {
 
                 method: "POST",
 
@@ -301,13 +330,65 @@ formCita.addEventListener("submit", async (e) => {
                     "Content-Type": "application/json"
                 },
 
-                body: JSON.stringify(detalle)
+                body: JSON.stringify(cita)
 
             });
 
+            if (!responseCita.ok) {
+
+                const mensaje =
+                    await responseCita.text();
+
+                alert(mensaje);
+
+                return;
+
+            }
+
+            const citaGuardada =
+                await responseCita.json();
+
+            // =========================
+            // GUARDAR DETALLE CITA
+            // =========================
+
+            for (const servicio of serviciosSeleccionados) {
+
+                const detalle = {
+
+                    cita: {
+                        citaId: citaGuardada.citaId
+                    },
+
+                    servicio: {
+                        servicioId: servicio.servicioId
+                    },
+
+                    precio: servicio.precio
+
+                };
+
+                await fetch(API_DETALLE_CITA, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(detalle)
+
+                });
+
+            }
+
+            alert("Cita guardada correctamente");
+
         }
 
-        alert("Cita guardada correctamente");
+        // =========================
+        // LIMPIAR FORMULARIO
+        // =========================
 
         formCita.reset();
 
@@ -315,16 +396,21 @@ formCita.addEventListener("submit", async (e) => {
 
         actualizarTablaServicios();
 
-        listarCitas();
+        // =========================
+        // RECARGAR TABLA
+        // =========================
 
-    } catch(error){
+        await listarCitas();
+
+    } catch (error) {
 
         console.error(error);
 
     }
 
 });
-async function listarCitas(){
+
+async function listarCitas() {
 
     const response = await fetch(API_CITAS);
 
@@ -385,7 +471,8 @@ async function listarCitas(){
     });
 
 }
-async function editarCita(id){
+
+async function editarCita(id) {
 
     const response =
         await fetch(`${API_CITAS}/${id}`);
@@ -414,10 +501,10 @@ async function editarCita(id){
     document.getElementById("observacion").value =
         cita.observacion;
 
-    if(cita.fechaRegistro){
+    if (cita.fechaRegistro) {
 
         document.getElementById("fechaRegistro").value =
-            cita.fechaRegistro.substring(0,16);
+            cita.fechaRegistro.substring(0, 16);
 
     }
 
@@ -426,9 +513,10 @@ async function editarCita(id){
     citaId = id;
 
 }
-async function eliminarCita(id){
 
-    if(!confirm("¿Desea eliminar la cita?")){
+async function eliminarCita(id) {
+
+    if (!confirm("¿Desea eliminar la cita?")) {
 
         return;
 
@@ -443,6 +531,7 @@ async function eliminarCita(id){
     listarCitas();
 
 }
+
 cargarClientes();
 cargarEmpleados();
 cargarServicios();
