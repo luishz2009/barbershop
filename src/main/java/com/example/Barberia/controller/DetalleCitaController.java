@@ -1,6 +1,5 @@
 package com.example.Barberia.controller;
 
-import com.example.Barberia.entity.Cita;
 import com.example.Barberia.entity.DetalleCita;
 import com.example.Barberia.service.DetalleCitaService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +40,8 @@ public class DetalleCitaController {
 
     @PutMapping("/{id}")
     public DetalleCita updateById(@PathVariable ("id") Integer id, @RequestBody DetalleCita detalleCita) {
-        DetalleCita updateDetalleCita = detalleCitaService.findById(id).orElseThrow(null);
+        DetalleCita updateDetalleCita;
+        updateDetalleCita = detalleCitaService.findById(id).orElseThrow(null);
         updateDetalleCita.setCita(detalleCita.getCita());
         updateDetalleCita.setServicio(detalleCita.getServicio());
         updateDetalleCita.setPrecio(detalleCita.getPrecio());
