@@ -34,6 +34,11 @@ public class DetalleCitaController {
         detalleCitaService.deleteById(id);
     }
 
+    @DeleteMapping("/cita/{citaId}")
+    public void deleteByCita(@PathVariable ("citaId") Integer citaId){
+        detalleCitaService.deleteByCitaCitaId(citaId);
+    }
+
     @PutMapping("/{id}")
     public DetalleCita updateById(@PathVariable ("id") Integer id, @RequestBody DetalleCita detalleCita) {
         DetalleCita updateDetalleCita = detalleCitaService.findById(id).orElseThrow(null);

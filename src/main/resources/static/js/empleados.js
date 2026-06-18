@@ -29,8 +29,7 @@ async function listarEmpleados() {
             <td>${empleado.apellidos}</td>
             <td>${empleado.telefono}</td>
             <td>${empleado.correo}</td>
-            <td>${empleado.cargo}</td>
-            <td>${empleado.porcentajeComision}</td>
+           
             <td>${empleado.estado}</td>
 
             <td>
@@ -70,8 +69,8 @@ formEmpleado.addEventListener("submit", async (e) => {
             apellidos: document.getElementById("apellidos").value,
             telefono: document.getElementById("telefono").value,
             correo: document.getElementById("correo").value,
-            cargo: document.getElementById("cargo").value,
-            porcentajeComision: document.getElementById("porcentajeComision").value,
+           /* cargo: document.getElementById("cargo").value,
+            porcentajeComision: document.getElementById("porcentajeComision").value,*/
             estado: document.getElementById("estado").value === "true"
 
         };
@@ -161,11 +160,11 @@ async function editarEmpleado(id){
 
     document.getElementById("correo").value = empleado.correo;
 
-    document.getElementById("cargo").value = empleado.cargo;
+   /* document.getElementById("cargo").value = empleado.cargo;
 
     document.getElementById("porcentajeComision").value =
         empleado.porcentajeComision;
-
+*/
     document.getElementById("estado").value =
         empleado.estado;
 

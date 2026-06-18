@@ -23,7 +23,8 @@ async function cargarClientes() {
 
     select.innerHTML = "";
 
-    clientes.forEach(cliente => {
+    clientes.filter(cliente => cliente.estado === true)
+    .forEach(cliente => {
 
         select.innerHTML += `
             <option value="${cliente.clienteId}">
@@ -44,7 +45,9 @@ async function cargarEmpleados() {
 
     select.innerHTML = "";
 
-    empleados.forEach(empleado => {
+    empleados
+        .filter(empleado => empleado.estado === true)
+        .forEach(empleado => {
 
         select.innerHTML += `
             <option value="${empleado.empleadoId}">
@@ -199,6 +202,53 @@ formCita.addEventListener("submit", async (e) => {
             return;
 
         }
+        let fechaSeleccionada =
+            document.getElementById("fechaCita").value;
+
+        const hoy = new Date();
+
+        let fechaActual =
+            hoy.getFullYear() + "-" +
+            String(hoy.getMonth() + 1).padStart(2, "0") + "-" +
+            String(hoy.getDate()).padStart(2, "0");
+
+        if(fechaSeleccionada < fechaActual){
+
+            alert(
+                "No es posible registrar citas en fechas anteriores a la actual"
+            );
+
+            return;
+
+        }
+        fechaSeleccionada =
+            document.getElementById("fechaCita").value;
+
+        const horaInicioSeleccionada =
+            document.getElementById("horaInicio").value;
+
+        const ahora = new Date();
+
+         fechaActual =
+            ahora.toISOString().split("T")[0];
+
+        // Si la cita es para hoy
+        if(fechaSeleccionada === fechaActual){
+
+            const horaActual =
+                ahora.toTimeString().substring(0,5);
+
+            if(horaInicioSeleccionada < horaActual){
+
+                alert(
+                    "No puede programar una cita en una hora que ya pasó"
+                );
+
+                return;
+
+            }
+
+        }
 
         const cita = {
 
@@ -211,6 +261,7 @@ formCita.addEventListener("submit", async (e) => {
                 empleadoId:
                     parseInt(document.getElementById("empleadoId").value)
             },
+
 
             fechaCita:
             document.getElementById("fechaCita").value,
@@ -260,6 +311,49 @@ formCita.addEventListener("submit", async (e) => {
 
             }
 
+             // =========================
+            // BORRAR DETALLES ANTIGUOS
+            // =========================
+
+            await fetch(
+                `${API_DETALLE_CITA}/cita/${citaId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+            // =========================
+            // CREAR NUEVOS DETALLES
+            // =========================
+
+            for (const servicio of serviciosSeleccionados) {
+
+                const detalle = {
+
+                    cita: {
+                        citaId: citaId
+                    },
+
+                    servicio: {
+                        servicioId: servicio.servicioId
+                    },
+
+                    precio: servicio.precio
+
+                };
+
+                await fetch(API_DETALLE_CITA, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(detalle)
+
+                });
+
+            }
             editando = false;
 
             citaId = null;
@@ -268,8 +362,8 @@ formCita.addEventListener("submit", async (e) => {
 
         }
 
-            // =========================
-            // CREAR
+        // =========================
+        // CREAR
         // =========================
 
         else {
@@ -511,6 +605,39 @@ async function editarCita(id) {
     editando = true;
 
     citaId = id;
+// =========================
+// CARGAR SERVICIOS DE LA CITA
+// =========================
+
+    const responseDetalles =
+        await fetch(API_DETALLE_CITA);
+
+    const detalles =
+        await responseDetalles.json();
+
+    serviciosSeleccionados = [];
+
+    detalles
+        .filter(detalle =>
+            detalle.cita.citaId === id)
+        .forEach(detalle => {
+
+            serviciosSeleccionados.push({
+
+                servicioId:
+                detalle.servicio.servicioId,
+
+                nombreServicio:
+                detalle.servicio.nombreServicio,
+
+                precio:
+                    parseFloat(detalle.precio)
+
+            });
+
+        });
+
+    actualizarTablaServicios();
 
 }
 
@@ -531,6 +658,32 @@ async function eliminarCita(id) {
     listarCitas();
 
 }
+//Validar que no se ingrese una fecha anterior a la del dia actual
+document.addEventListener("DOMContentLoaded", () => {
+
+    const hoy = new Date();
+
+    const fechaActual =
+        hoy.getFullYear() + "-" +
+        String(hoy.getMonth() + 1).padStart(2, "0") + "-" +
+        String(hoy.getDate()).padStart(2, "0");
+
+    document.getElementById("fechaCita")
+        .setAttribute("min", fechaActual);
+
+    const ahora = new Date();
+
+    const fechaHora =
+        ahora.getFullYear() + "-" +
+        String(ahora.getMonth() + 1).padStart(2, "0") + "-" +
+        String(ahora.getDate()).padStart(2, "0") + "T" +
+        String(ahora.getHours()).padStart(2, "0") + ":" +
+        String(ahora.getMinutes()).padStart(2, "0");
+
+    document.getElementById("fechaRegistro").value =
+        fechaHora;
+
+});
 
 cargarClientes();
 cargarEmpleados();

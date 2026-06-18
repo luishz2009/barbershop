@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Optional;
 
@@ -52,7 +53,7 @@ public class CitaController {
 
     @PutMapping("/{id}")
     public Cita updateById(@PathVariable ("id") Integer id, @RequestBody Cita cita){
-        Cita updateCita = citaService.findById(id).orElseThrow(null);
+        Cita updateCita = citaService.findById(id).orElseThrow(() -> new IllegalArgumentException("Cita no encontrada"));
         updateCita.setCliente(cita.getCliente());
         updateCita.setEmpleado(cita.getEmpleado());
         updateCita.setFechaCita(cita.getFechaCita());
@@ -60,7 +61,7 @@ public class CitaController {
         updateCita.setHoraFin(cita.getHoraFin());
         updateCita.setEstadoCita(cita.getEstadoCita());
         updateCita.setObservacion(cita.getObservacion());
-        updateCita.setFechaRegistro(cita.getFechaRegistro());
+        updateCita.setFechaRegistro(LocalDateTime.now());
 
         citaService.save(updateCita);
         return updateCita;

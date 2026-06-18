@@ -12,5 +12,8 @@ public interface DetalleCitaService {
 
     void deleteById(Integer id);
 
+    void deleteByCitaCitaId(Integer citaId);
+
+
     DetalleCita save(DetalleCita detalleCita);
 }

@@ -5,6 +5,7 @@ import com.example.Barberia.repository.DetalleVentaRepository;
 import com.example.Barberia.service.DetalleVentaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,6 +30,11 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
     @Override
     public void deleteById(Integer id) {
         detalleVentaRepository.deleteById(id);
+    }
+    @Transactional
+    @Override
+    public void deleteByVentaId(Integer ventaId) {
+        detalleVentaRepository.deleteByVentaVentaId(ventaId);
     }
 
     @Override

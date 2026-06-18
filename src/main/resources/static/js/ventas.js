@@ -14,18 +14,37 @@ let totalVenta = 0;
 
 let editando = false;
 let ventaId = null;
-
 async function cargarCitas() {
 
-    const response = await fetch(API_CITAS);
+    const responseCitas =
+        await fetch(API_CITAS);
 
-    const citas = await response.json();
+    const citas =
+        await responseCitas.json();
 
-    const select = document.getElementById("citaId");
+    const responseVentas =
+        await fetch(API_VENTAS);
+
+    const ventas =
+        await responseVentas.json();
+
+    const select =
+        document.getElementById("citaId");
 
     select.innerHTML = "";
 
-    citas.forEach(cita => {
+    const citasDisponibles = citas.filter(cita => {
+
+        return !ventas.some(venta =>
+
+            venta.cita &&
+            venta.cita.citaId === cita.citaId
+
+        );
+
+    });
+
+    citasDisponibles.forEach(cita => {
 
         select.innerHTML += `
 
@@ -41,7 +60,11 @@ async function cargarCitas() {
 
     });
 
-    cargarDatosCita();
+    if(citasDisponibles.length > 0){
+
+        cargarDatosCita();
+
+    }
 
 }
 document
@@ -68,6 +91,9 @@ async function cargarDatosCita() {
 
     document.getElementById("empleadoNombre").value =
         `${cita.empleado.nombres} ${cita.empleado.apellidos}`;
+
+    document.getElementById("fechaVenta").value =
+        cita.fechaCita + "T" + cita.horaInicio;
 
     await cargarDetalleVenta(citaId);
 
@@ -130,6 +156,9 @@ function construirTablaDetalle(){
         .textContent =
         "$" + totalVenta.toLocaleString("es-CO");
 
+    document.getElementById("valorPagado").value =
+        totalVenta;
+
 }
 formVenta.addEventListener("submit", async (e) => {
 
@@ -190,11 +219,30 @@ formVenta.addEventListener("submit", async (e) => {
                 });
 
             alert("Venta actualizada");
-
+            document.getElementById("citaId").disabled = false;
             editando = false;
             ventaId = null;
 
         }else{
+            const responseVentas =
+                await fetch(API_VENTAS);
+
+            const ventas =
+                await responseVentas.json();
+
+            const existeVenta =
+                ventas.some(v =>
+                    v.cita.citaId == citaId);
+
+            if(existeVenta){
+
+                alert(
+                    "Esta cita ya fue facturada"
+                );
+
+                return;
+
+            }
 
             responseVenta =
                 await fetch(API_VENTAS, {
@@ -266,6 +314,8 @@ formVenta.addEventListener("submit", async (e) => {
 
         alert("Venta guardada correctamente");
 
+        await cargarCitas();
+
         formVenta.reset();
 
         detallesSeleccionados = [];
@@ -274,6 +324,8 @@ formVenta.addEventListener("submit", async (e) => {
 
         document.getElementById("totalVenta")
             .textContent = "$0";
+
+        await cargarCitas();
 
         listarVentas();
 
@@ -301,6 +353,7 @@ async function listarVentas(){
         <tr>
 
             <td>${venta.ventaId}</td>
+            <td>${venta.cita?.citaId}</td>
 
             <td>
                 ${venta.cliente.nombres}
@@ -356,6 +409,18 @@ async function editarVenta(id){
     const venta =
         await response.json();
 
+    // Crear temporalmente la opción
+    const select =
+        document.getElementById("citaId");
+
+    select.innerHTML = `
+        <option value="${venta.cita.citaId}">
+            Cita #${venta.cita.citaId}
+        </option>
+    `;
+
+    select.value = venta.cita.citaId;
+
     document.getElementById("citaId").value =
         venta.cita.citaId;
 
@@ -365,6 +430,18 @@ async function editarVenta(id){
     document.getElementById("estado").value =
         venta.estado;
 
+    // =====================
+    // BLOQUEAR CAMPOS
+    // =====================
+
+    document.getElementById("citaId").disabled = true;
+
+    document.getElementById("clienteNombre").readOnly = true;
+
+    document.getElementById("empleadoNombre").readOnly = true;
+
+    document.getElementById("fechaVenta").readOnly = true;
+
     editando = true;
 
     ventaId = id;
@@ -372,6 +449,7 @@ async function editarVenta(id){
     cargarDatosCita();
 
 }
+
 async function eliminarVenta(id){
 
     await fetch(`${API_VENTAS}/${id}`, {

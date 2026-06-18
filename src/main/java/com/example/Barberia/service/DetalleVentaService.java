@@ -13,5 +13,7 @@ public interface DetalleVentaService {
 
     void deleteById(Integer id);
 
+    void deleteByVentaId(Integer ventaId);
+
     DetalleVenta save(DetalleVenta detalleVenta);
 }

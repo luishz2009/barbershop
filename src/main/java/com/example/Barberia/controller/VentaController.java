@@ -3,6 +3,7 @@ package com.example.Barberia.controller;
 import com.example.Barberia.entity.Venta;
 import com.example.Barberia.service.VentaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -25,9 +26,21 @@ public class VentaController {
         return ventaService.findById(id);
     }
     @PostMapping
-    public Venta createVenta(@RequestBody Venta venta){
-        return ventaService.save(venta);
+    public ResponseEntity<?> createVenta(@RequestBody Venta venta){
+
+        try{
+
+            return ResponseEntity.ok(ventaService.save(venta));
+
+        }catch (IllegalArgumentException e){
+
+            return ResponseEntity.badRequest().body(e.getMessage());
+
+        }
+
     }
+
+
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable ("id") Integer id){
         ventaService.deleteById(id);

@@ -10,11 +10,11 @@
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
+    <div class="container-fluid">
 
-            <a class="navbar-brand" href="#">
-                Barbería App
-            </a>
+        <a class="navbar-brand" href="#">
+            Ventas App
+        </a>
 
         <div class="collapse navbar-collapse"
              id="navbarNav">
@@ -23,6 +23,32 @@
                     <a class="nav-link"
                        href="index.html">
                         Inicio
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="clientes.html">
+                        Clientes
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="empleados.html">
+                        Empleados
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="servicios.html">
+                        Servicios
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="citas.html">
+                        Citas
                     </a>
                 </li>
             </ul>
@@ -73,7 +99,8 @@
                         <label>Fecha Venta</label>
                         <input type="datetime-local"
                                class="form-control"
-                               id="fechaVenta">
+                               id="fechaVenta"
+                               readonly>
                     </div>
 
                     <div class="col-md-6 mb-3">
@@ -121,7 +148,8 @@
 
                         <input type="number"
                                class="form-control"
-                               id="valorPagado">
+                               id="valorPagado"
+                               readonly>
 
                     </div>
 
@@ -184,6 +212,7 @@
 
         <tr>
             <th>ID</th>
+            <th>Cita</th>
             <th>Cliente</th>
             <th>Empleado</th>
             <th>Fecha Venta</th>
